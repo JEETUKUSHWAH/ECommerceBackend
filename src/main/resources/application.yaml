@@ -1,0 +1,63 @@
+spring:
+  application:
+    name: ECommerceBackend
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:Confidential}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:password}
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 10000
+      idle-timeout: 60000
+      max-lifetime: 1800000
+      validation-timeout: 1800000
+      leak-detection-threshold: 0
+      initialization-fail-timeout: -1
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        default_schema: public
+
+  redis:
+    host: localhost
+    port: 6379
+
+  jackson:
+    default-property-inclusion: non_null
+    date-format: yyyy-MM-dd'T'HH:mm:ss.SSSZ
+
+
+app:
+    otp:
+      length: 6
+      ttl-seconds: 300
+      max-attempts: 5
+      resend-cooldown-seconds: 30
+    signup:
+      pending-session-ttl-seconds: 300
+      verification-token-ttl-seconds: 900
+    changes-otp-properties:
+      pending-session-ttl-seconds: 180
+      verification-token-ttl-seconds: 300
+    jwt:
+      secret: ${JWT_SECRET:c2lnbnVwLWJhY2tlbmQtc3VwZXItc2VjcmV0LWtleS1jaGFuZ2UtbWUtaW4tcHJvZHVjdGlvbi0xMjM0NTY=}
+      issuer: ${JWT_ISSUER:api.ecommerce.com}
+      access-token-expiry-ms: 900000        # 15 minutes
+      refresh-token-expiry-ms: 604800000
+      cookie-secure: ${JWT_COOKIE_SECURE:true}
+      cookie-http-only: ${JWT_COOKIE_HTTP_ONLY:true}
+      cookie-same-site: ${JWT_COOKIE_SAME_SITE:Strict}
+      cookie-domain: ${JWT_COOKIE_DOMAIN:localhost}
+    otp-sender:
+      dev-mode: true
+
+logging:
+  level:
+    org.springframework.security: TRACE
