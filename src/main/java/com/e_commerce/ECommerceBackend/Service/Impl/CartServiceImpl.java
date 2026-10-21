@@ -1,9 +1,6 @@
 package com.e_commerce.ECommerceBackend.Service.Impl;
 
-import com.e_commerce.ECommerceBackend.Entity.Cart;
-import com.e_commerce.ECommerceBackend.Entity.CartItem;
-import com.e_commerce.ECommerceBackend.Entity.Product;
-import com.e_commerce.ECommerceBackend.Entity.User;
+import com.e_commerce.ECommerceBackend.Entity.*;
 import com.e_commerce.ECommerceBackend.Repository.CartItemRepository;
 import com.e_commerce.ECommerceBackend.Repository.CartRepository;
 import com.e_commerce.ECommerceBackend.Repository.ProductRepository;
@@ -160,5 +157,19 @@ public class CartServiceImpl implements CartService {
                 .build();
     }
 
+    /**
+     * Called only after payment is confirmed, and only for CART orders.
+     * A Buy Now order must never touch the saved cart — that is the behaviour
+     * users expect from Amazon and Flipkart.
+     */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    @Override
+    public void clearOrderedItems(Order order) {
+        if (order.getSource() != SourceType.CART) {
+            return;
+        }
+        List<UUID> productIds = order.getItems().stream().map(OrderItem::getProductId).toList();
+        cartItemRepository.deleteByUserIdAndProductProductIdIn(order.getUserId(), productIds);
+    }
 
 }

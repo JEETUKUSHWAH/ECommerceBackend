@@ -7,12 +7,13 @@ public class AppConstants {
             "/api/auth/**",
             "/api/admin/auth/**",
             "/api/public/products/get-all-active-products",
-            "/api/product/review/get-product-reviews/{product_id}"
-
+            "/api/product/review/get-product-reviews/{product_id}",
+            "/api/webhooks/payments/**"
     };
 
     public static final String[] AUTH_ADMIN_URLS= {
             "/api/admin/**",
+            "/api/orders/get-order-by-id/{orderId}",
             "/api/public/products/create-product",
             "/api/public/products/update-product/{id}",
             "/api/public/products/delete-product/{id}",
@@ -33,7 +34,11 @@ public class AppConstants {
             "/api/product/review//delete-product-review/{review_id}",
             "/api/user/cart/**",
             "/api/checkout/**",
-            "/api/buy-now/**"
+            "/api/buy-now/**",
+            "/api/orders/place-order",
+            "/api/orders/get-my-order/{orderId}",
+            "/api/orders/get-my-orders",
+            "/api/checkout/sessions/**"
     };
 
     public static final String ADMIN_ROLE = "ADMIN";

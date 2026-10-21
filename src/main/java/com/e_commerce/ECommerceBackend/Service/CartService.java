@@ -1,5 +1,6 @@
 package com.e_commerce.ECommerceBackend.Service;
 
+import com.e_commerce.ECommerceBackend.Entity.Order;
 import com.e_commerce.ECommerceBackend.dto.Requests.CartItemRequest;
 import com.e_commerce.ECommerceBackend.dto.response.CartResponse;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,4 +22,7 @@ public interface CartService {
 
     @Transactional
     CartResponse clearCart(UUID userId);
+
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    void clearOrderedItems(Order order);
 }

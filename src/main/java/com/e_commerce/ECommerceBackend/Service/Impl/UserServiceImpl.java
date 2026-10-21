@@ -12,6 +12,7 @@ import com.e_commerce.ECommerceBackend.dto.response.*;
 import com.e_commerce.ECommerceBackend.exception.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -160,6 +161,12 @@ public class UserServiceImpl implements UserService {
         userRepository.save(user);
         return "Password updated successfully";
 
+    }
+
+    @Transactional
+    @Override
+    public User getUser(Authentication authentication){
+        return userRepository.findByUserContactNo(authentication.getName()).orElseThrow(() -> new UserNotExistsException("User not found."));
     }
 
 }

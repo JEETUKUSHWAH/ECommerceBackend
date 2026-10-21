@@ -3,6 +3,7 @@ package com.e_commerce.ECommerceBackend.Controller;
 import com.e_commerce.ECommerceBackend.Entity.User;
 import com.e_commerce.ECommerceBackend.Repository.UserRepository;
 import com.e_commerce.ECommerceBackend.Service.ReviewService;
+import com.e_commerce.ECommerceBackend.Service.UserService;
 import com.e_commerce.ECommerceBackend.dto.Requests.ReviewRequest;
 import com.e_commerce.ECommerceBackend.dto.response.ApiResponse;
 import com.e_commerce.ECommerceBackend.dto.response.PageResponse;
@@ -28,12 +29,12 @@ import java.util.UUID;
 public class ReviewController {
 
     private final ReviewService reviewService;
-    private final UserRepository userRepository;
+    private final UserService userService;
 
     @PostMapping("/post-review/{product_id}")
     @PreAuthorize("hasRole('CUSTOMER')")
     public ResponseEntity<ApiResponse<ReviewResponse>> createOrUpdateReview(Authentication authentication, @PathVariable("product_id") UUID productId, @Valid @RequestBody ReviewRequest reviewRequest){
-        User user = userRepository.findByUserContactNo(authentication.getName()).orElseThrow(()-> new UserNotExistsException("User not found"));
+        User user = userService.getUser(authentication);
         ReviewResponse response = reviewService.createOrUpdate(user.getUserId(), productId,reviewRequest);
         return ResponseEntity.ok(ApiResponse.success(response));
     }
@@ -50,9 +51,8 @@ public class ReviewController {
     @DeleteMapping("/delete-product-review/{review_id}")
     @PreAuthorize("hasRole('CUSTOMER')")
     public String deleteProductReview(Authentication authentication, @PathVariable("review_id") UUID reviewId){
-        User user = userRepository.findByUserContactNo(authentication.getName()).orElseThrow(() -> new UserNotExistsException("User not found"));
+        User user = userService.getUser(authentication);
         return reviewService.deleteReview(user.getUserId(),reviewId);
     }
-
 
 }

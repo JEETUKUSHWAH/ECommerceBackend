@@ -1,9 +1,11 @@
 package com.e_commerce.ECommerceBackend.Service.Impl;
 
 import com.e_commerce.ECommerceBackend.Entity.Category;
+import com.e_commerce.ECommerceBackend.Entity.Inventory;
 import com.e_commerce.ECommerceBackend.Entity.ProductImage;
 import com.e_commerce.ECommerceBackend.Entity.Product;
 import com.e_commerce.ECommerceBackend.Repository.CategoryRepository;
+import com.e_commerce.ECommerceBackend.Repository.InventoryRepository;
 import com.e_commerce.ECommerceBackend.Repository.ProductRepository;
 import com.e_commerce.ECommerceBackend.Service.ProductService;
 import com.e_commerce.ECommerceBackend.dto.Requests.ProductRequest;
@@ -30,6 +32,7 @@ public class ProductServiceImpl implements ProductService {
 
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private  final InventoryRepository inventoryRepository;
 
     @Transactional
     @Override
@@ -58,6 +61,13 @@ public class ProductServiceImpl implements ProductService {
 
         attachImages(product, productRequest.getImageUrls());
         product = productRepository.save(product);
+
+        Inventory inventory = new Inventory();
+        inventory.setProductId(product.getProductId());
+        inventory.setAvailable(productRequest.getStockQuantity());
+        inventory.setReserved(0);
+        inventoryRepository.save(inventory);
+
         return toResponse(product);
 
     }
@@ -92,6 +102,9 @@ public class ProductServiceImpl implements ProductService {
             attachImages(product, request.getImageUrls());
         }
 
+        Inventory inventory= inventoryRepository.findByProductId(product.getProductId()).orElseThrow(() -> new ResourceNotFoundException("Inventory not found for this product."));
+        inventory.setAvailable(product.getStockQuantity());
+        inventoryRepository.save(inventory);
         product = productRepository.save(product);
         return toResponse(product);
     }
@@ -103,6 +116,8 @@ public class ProductServiceImpl implements ProductService {
         if (product.isDeleted()){
             return "No Product found with id: "+id;
         }
+        Inventory inventory= inventoryRepository.findByProductId(product.getProductId()).orElseThrow(() -> new ResourceNotFoundException("Inventory not found for this product."));
+        inventoryRepository.delete(inventory);
         productRepository.delete(product);
         return "Product deleted successfully";
     }

@@ -57,6 +57,15 @@ app:
       cookie-domain: ${JWT_COOKIE_DOMAIN:localhost}
     otp-sender:
       dev-mode: true
+    checkout:
+      session-ttl: PT30M            # how long a price snapshot stays valid
+    order:
+      payment-window: PT15M         # PENDING_PAYMENT orders older than this are swept
+    idempotency:
+      in-flight-timeout: PT60S      # after this, a stuck IN_PROGRESS record can be taken over
+      retention: P3D
+    webhook:
+      signing-secret: dev-only-webhook-secret-change-me
 
 logging:
   level:

@@ -10,6 +10,7 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -40,6 +41,9 @@ public class CartItem{
     @Column(name = "quantity", nullable = false)
     private Integer quantity;
 
+    @Column(name = "user_id")
+    private UUID userId;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
@@ -51,5 +55,16 @@ public class CartItem{
     @Version
     @JsonIgnore
     private Long version;
+
+    public static CartItem of(Cart cart, Product product, int quantity, UUID userId) {
+        CartItem item = new CartItem();
+        item.cart = cart;
+        item.product = product;
+        item.userId=userId;
+        item.quantity = quantity;
+        item.createdAt = LocalDateTime.now();
+        return item;
+    }
+
 }
 
