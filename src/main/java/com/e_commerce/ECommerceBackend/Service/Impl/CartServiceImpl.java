@@ -60,12 +60,14 @@ public class CartServiceImpl implements CartService {
 
         if (existingItem != null) {
             existingItem.setQuantity(desiredQuantity);
+            existingItem.setUserId(userId);
             cartItemRepository.save(existingItem);
         } else {
             CartItem item = CartItem.builder()
                     .cart(cart)
                     .product(product)
                     .quantity(request.getQuantity())
+                    .userId(userId)
                     .build();
             cart.getItems().add(item);
             cartItemRepository.save(item);

@@ -59,11 +59,23 @@ public class CheckoutSessionService {
         }
 
         Map<UUID, Product> products = productRepository
-                .findByProductIdInAndActiveTrue(cartItems.stream().map(CartItem::getProduct).toList())
-                .stream().collect(Collectors.toMap(Product::getProductId, Function.identity()));
+                .findByProductIdInAndIsActiveTrue(
+                        cartItems.stream()
+                                .map(CartItem::getProduct)
+                                .map(Product::getProductId)
+                                .distinct()
+                                .toList()
+                )
+                .stream()
+                .collect(Collectors.toMap(
+                        Product::getProductId,
+                        Function.identity()
+                ));
 
         List<CheckoutLine> lines = cartItems.stream().map(item -> {
-            Product product = products.get(item.getProduct());
+            Product product = products.get(
+                    item.getProduct().getProductId()
+            );
             if (product == null) {
                 throw new NotFoundException("Product " + item.getProduct() + " is no longer available");
             }

@@ -76,6 +76,9 @@ public class Order {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = "cancellation_reason")
+    private String cancellationReason;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -107,6 +110,15 @@ public class Order {
         return order;
     }
 
+    public boolean updateOrderStatus(OrderStatus orderStatus){
+        if (status == orderStatus) {
+            return false;
+        }
+
+        this.status = orderStatus;
+        return  true;
+    }
+
     // ---- state machine -------------------------------------------------
     // Every transition validates its source state. Replaying a confirmation is
     // a silent no-op (returns false) rather than an error, because webhooks are
@@ -135,12 +147,14 @@ public class Order {
     }
 
     public boolean cancel(String reason) {
-        if (status == OrderStatus.CANCELLED) {
+        if (status == OrderStatus.CANCELLED || status == OrderStatus.DELIVERED || status == OrderStatus.SHIPPED) {
             return false;
         }
-        requireStatus(OrderStatus.PENDING_PAYMENT, "cancel");
+        if( status == OrderStatus.CONFIRMED ) {requireStatus(OrderStatus.CONFIRMED, "cancel");}
+        if( status == OrderStatus.PENDING_PAYMENT ) {requireStatus(OrderStatus.PENDING_PAYMENT, "cancel");}
         this.status = OrderStatus.CANCELLED;
         this.failureReason = truncate(reason);
+        this.cancellationReason = truncate(this.failureReason);
         touch();
         return true;
     }
@@ -153,7 +167,7 @@ public class Order {
     private void requireStatus(OrderStatus expected, String action) {
         if (this.status != expected) {
             throw new IllegalOrderTransitionException(
-                    "Cannot %s: order %s is %s, expected %s".formatted(action, id, status, expected));
+                    "Cannot %s: order %s is %s, expected %s ".formatted(action, id, status, expected));
         }
     }
 

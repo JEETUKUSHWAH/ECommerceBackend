@@ -1,6 +1,7 @@
 package com.e_commerce.ECommerceBackend.Repository;
 
 import com.e_commerce.ECommerceBackend.Entity.Order;
+import com.e_commerce.ECommerceBackend.Entity.OrderStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -21,6 +22,8 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
 
     Optional<Order> findByIdAndUserId(UUID id, UUID userId);
 
+    Optional<Order> findById(UUID id);
+
     List<Order> findByUserIdOrderByCreatedAtDesc(UUID userId);
 
     /** Webhook handling locks the row first so two deliveries cannot interleave. */
@@ -32,5 +35,5 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
            nativeQuery = true)
     List<Order> findStale(@Param("status") String status, @Param("cutoff") Instant cutoff);
 
-
+    Page<Order> findByStatus(OrderStatus status, Pageable pageable);
 }

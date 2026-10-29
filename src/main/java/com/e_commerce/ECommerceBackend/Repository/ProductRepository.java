@@ -31,6 +31,6 @@ public interface ProductRepository extends JpaRepository<Product, UUID>, JpaSpec
 
     Page<Product> findByStatus(Pageable pageable, Product.ProductStatus status);
 
-    List<Product> findByProductIdInAndActiveTrue(List<Product> ids);
+    List<Product> findByProductIdInAndIsActiveTrue(List<UUID> ids);
 
 }

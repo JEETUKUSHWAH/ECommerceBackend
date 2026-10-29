@@ -16,6 +16,7 @@ public class CartItemResponse {
     private UUID id;
     private UUID productId;
     private String productName;
+    private String userId;
     private String productImageUrl;
     private BigDecimal unitPrice;
     private Integer quantity;

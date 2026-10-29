@@ -4,10 +4,12 @@ import com.e_commerce.ECommerceBackend.Entity.User;
 import com.e_commerce.ECommerceBackend.Service.OrderPlacementService;
 import com.e_commerce.ECommerceBackend.Service.OrderQueryService;
 import com.e_commerce.ECommerceBackend.Service.UserService;
+import com.e_commerce.ECommerceBackend.dto.Requests.UpdateOrderStatusRequest;
 import com.e_commerce.ECommerceBackend.dto.response.OrderResponse;
 import com.e_commerce.ECommerceBackend.dto.Requests.PlaceOrderRequest;
 import com.e_commerce.ECommerceBackend.dto.response.ApiResponse;
 import com.e_commerce.ECommerceBackend.dto.response.PageResponse;
+import io.netty.util.internal.SuppressJava6Requirement;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
@@ -94,6 +96,50 @@ public class OrderController {
     ){
         Pageable pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "createdAt"));
         return ResponseEntity.ok(ApiResponse.success("All orders", orderQueryService.getAllOrder(pageable)));
+    }
+
+    @GetMapping("/get-all-confirmed-orders")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<PageResponse<OrderResponse>>> getAllConfirmedOrders(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+
+    ){
+        Pageable pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "createdAt"));
+        return ResponseEntity.ok(ApiResponse.success("All confirmed orders", orderQueryService.getAllConfirmedOrders(pageable)));
+    }
+
+    @GetMapping("/get-all-cancelled-orders")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<ApiResponse<PageResponse<OrderResponse>>> getAllCancelledOrders(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+
+    ){
+        Pageable pageable = PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, "createdAt"));
+        return ResponseEntity.ok(ApiResponse.success("All cancelled orders", orderQueryService.getAllCancelledOrders(pageable)));
+    }
+
+    @PatchMapping("/cancel-order/{orderId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<OrderResponse> cancelOrder(@PathVariable UUID orderId) {
+        return ResponseEntity.ok(orderQueryService.cancelOrder(orderId));
+    }
+
+    @PatchMapping("user/cancel-order/{orderId}/{reason}")
+    @PreAuthorize("hasRole('CUSTOMER')")
+    public ResponseEntity<OrderResponse> cancelOrderByCustomer(Authentication authentication, @PathVariable UUID orderId, @PathVariable String reason) {
+        User user = userService.getUser(authentication);
+        UUID userId =user.getUserId();
+        return ResponseEntity.ok(orderQueryService.cancelOrderByCustomer(userId,orderId, reason));
+    }
+
+    @PatchMapping("update-order-status/{orderId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<OrderResponse> updateOrderStatus(@PathVariable UUID orderId, @Valid @RequestBody UpdateOrderStatusRequest updateOrderStatusRequest) {
+
+        return  ResponseEntity.ok(orderQueryService.updateOrderStatus(orderId, updateOrderStatusRequest.orderStatus()));
+
     }
 
 }
