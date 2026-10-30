@@ -29,7 +29,8 @@ public class AppConstants {
             "/api/orders/get-all-orders",
             "/api/orders//get-order-by-id/{orderId}",
             "/api/orders/cancel-order/{orderId}",
-            "/api/orders/update-order-status/{orderId}"
+            "/api/orders/update-order-status/{orderId}",
+            "/api/query/get-all-queries"
 
 
     };
@@ -46,6 +47,7 @@ public class AppConstants {
             "/api/orders/get-my-orders",
             "/api/checkout/sessions/**",
             "/api/orders/user/cancel-order/{orderId}/{reason}",
+            "/api/query/ask-query"
     };
 
     public static final String ADMIN_ROLE = "ADMIN";
